@@ -1,6 +1,7 @@
 # Dependencias de Node.js
 node_modules/
 
+
 # Variables de entorno
 .env
 .env.*
@@ -10,5 +11,6 @@ node_modules/
 
 # Archivos temporales
 temp/
+
 .DS_Store
 Thumbs.db
