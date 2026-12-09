@@ -1,0 +1,96 @@
+
+/* Contenedor principal */
+.contenedor-cambio {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+/* Tarjeta */
+.tarjeta-cambio {
+    width: 100%;
+    max-width: 450px;
+    background-color: #FFFFFF;
+    padding: 35px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+/* Título */
+.tarjeta-cambio h1 {
+    text-align: center;
+    font-size: 26px;
+    margin-bottom: 12px;
+}
+
+/* Texto descriptivo */
+.tarjeta-cambio > p {
+    text-align: center;
+    color: #64748B;
+    margin-bottom: 28px;
+    line-height: 1.5;
+}
+
+/* Grupos de campos */
+.tarjeta-cambio .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+/* Etiquetas */
+.tarjeta-cambio label {
+    font-weight: 600;
+    color: #26364A;
+}
+
+/* Entradas */
+.tarjeta-cambio input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #DCE3EA;
+    border-radius: 6px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+/* Cuando se selecciona un campo */
+.tarjeta-cambio input:focus {
+    border-color: #176B52;
+}
+
+/* Botón */
+.tarjeta-cambio button {
+    width: 100%;
+    padding: 12px;
+    background-color: #176B52;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+/* Hover */
+.tarjeta-cambio button:hover {
+    background-color: #12563F;
+}
+
+/* Botón deshabilitado */
+.tarjeta-cambio button:disabled {
+    background-color: #8BA99D;
+    cursor: not-allowed;
+}
+
+/* Mensaje */
+.mensaje-cambio {
+    margin-top: 15px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}

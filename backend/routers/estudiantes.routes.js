@@ -28,4 +28,13 @@ router.post(
     estudiantesController.registrarEstudiante
 );
 
+// Inscribir estudiante existente en un PAO
+router.post(
+    "/inscribir",
+    verificarToken,
+    verificarCambioContrasena,
+    verificarAdministrador,
+    estudiantesController.inscribirEstudiante
+);
+
 module.exports = router;
