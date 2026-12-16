@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mi Perfil | Gestión TI</title>
+
+    <link rel="stylesheet" href="../css/global/global.css">
+    <link rel="stylesheet" href="../css/components/buttons.css">
+    <link rel="stylesheet" href="../css/components/forms.css">
+    <link rel="stylesheet" href="../components/sidebar/sidebar.css">
+    <link rel="stylesheet" href="../css/pages/inicio.css">
+</head>
+<body>
+    <div id="contenedorSidebar"></div>
+
+    <main class="main-content">
+        <section class="dashboard">
+            <h1>Mi Perfil</h1>
+            <p id="mensaje" role="status" aria-live="polite"></p>
+
+            <form id="perfil" hidden>
+                <h2>Datos personales y de cuenta</h2>
+
+                <dl>
+                    <dt>Nombres</dt>
+                    <dd data-campo="nombres"></dd>
+
+                    <dt>Apellidos</dt>
+                    <dd data-campo="apellidos"></dd>
+
+                    <dt>Cédula</dt>
+                    <dd data-campo="cedula"></dd>
+
+                    <dt>Código institucional</dt>
+                    <dd data-campo="codigo_docente"></dd>
+
+                    <dt>Rol</dt>
+                    <dd data-campo="rol"></dd>
+
+                    <dt>Correo institucional</dt>
+                    <dd data-campo="correo_institucional"></dd>
+
+                    <dt>Estado de la cuenta</dt>
+                    <dd data-campo="estado_cuenta"></dd>
+                </dl>
+
+                <h2>Contacto</h2>
+
+                <div class="form-group">
+                    <label for="telefono" class="form-label">
+                        Teléfono (opcional)
+                    </label>
+                    <input
+                        id="telefono"
+                        name="telefono"
+                        class="form-input"
+                        type="tel"
+                        autocomplete="tel"
+                        maxlength="15"
+                        pattern="\+?[0-9]{7,15}"
+                        aria-describedby="ayudaTelefono"
+                    >
+                    <small id="ayudaTelefono">
+                        Ejemplo: 0991234567. Si incluyes el código del país,
+                        puedes empezar con +. Máximo 15 caracteres.
+                    </small>
+                </div>
+
+                <button id="guardar" type="submit" class="btn-primary" disabled>
+                    Guardar cambios
+                </button>
+                <button id="cancelar" type="button" class="btn-secondary" disabled>
+                    Cancelar
+                </button>
+            </form>
+        </section>
+    </main>
+
+    <script src="../components/sidebar/sidebar.js"></script>
+     <script src="../js/mi-perfil.js"></script>
+</body>
+</html>
