@@ -1,10 +1,11 @@
+
 const sql = require("mssql/msnodesqlv8");
-require("dotenv").config();
+require("dotenv").config({ path: require("path").resolve(__dirname, "../../.env") });
 
 const config = {
     connectionString:
         `Driver={ODBC Driver 18 for SQL Server};` +
-        `Server=${process.env.DB_SERVER};` +
+        `Server=${process.env.DB_SERVER}\\${process.env.DB_INSTANCE};` +
         `Database=${process.env.DB_DATABASE};` +
         `Trusted_Connection=Yes;` +
         `TrustServerCertificate=Yes;`

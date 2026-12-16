@@ -1,3 +1,4 @@
+
 const { sql, poolPromise } = require('../config/db');
 
 // ==========================================
@@ -5,9 +6,7 @@ const { sql, poolPromise } = require('../config/db');
 // ==========================================
 
 async function consultarEstudiantes(req, res) {
-
     try {
-
         const pool = await poolPromise;
 
         const resultado = await pool.request().query(`
@@ -22,7 +21,7 @@ async function consultarEstudiantes(req, res) {
                     ELSE 'Inactivo'
                 END AS Estado
             FROM Usuarios U
-            INNER JOIN Estudiantes E
+            LEFT JOIN Estudiantes E
                 ON U.IdUsuario = E.IdUsuario
             INNER JOIN Roles R
                 ON U.IdRol = R.IdRol
@@ -36,7 +35,6 @@ async function consultarEstudiantes(req, res) {
         });
 
     } catch (error) {
-
         console.error('Error al consultar estudiantes:', error);
 
         return res.status(500).json({
