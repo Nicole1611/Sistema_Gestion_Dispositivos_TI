@@ -45,6 +45,7 @@ app.use("/api/estudiantes", estudiantesRoutes);
 app.use("/api/dispositivos", dispositivosRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/docentes", docentesRoutes);
+app.use("/api/mi-perfil", require("./routers/perfil.routes"));
 app.use("/api/usuarios", usuariosRoutes);
 
 async function iniciarServidor() {
