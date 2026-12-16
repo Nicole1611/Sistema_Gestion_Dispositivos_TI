@@ -60,6 +60,7 @@ const PORT = 3000;
 // Configuración de middlewares
 app.use(cors());
 app.use(express.json());
+app.use("/api/mi-perfil", require("./routers/perfil.routes"));
 
 // Ruta principal
 app.get("/", (req, res) => {
