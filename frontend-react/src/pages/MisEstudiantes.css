@@ -4,6 +4,7 @@
     padding: 10px 0;
 }
 
+/* ENCABEZADO */
 .mis-estudiantes-encabezado {
     display: flex;
     justify-content: space-between;
@@ -22,6 +23,7 @@
     font-size: 14px;
 }
 
+/* TARJETAS DE RESUMEN */
 .mis-estudiantes-resumen {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -49,6 +51,7 @@
     font-weight: 700;
 }
 
+/* BUSCADOR Y FILTROS */
 .mis-estudiantes-filtros {
     display: flex;
     gap: 15px;
@@ -82,6 +85,62 @@
     box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10);
 }
 
+/* PANEL DE DEVOLUCIONES MÚLTIPLES */
+.devolucion-multiple {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.devolucion-multiple h2 {
+    color: #1e293b;
+    font-size: 18px;
+    margin-bottom: 6px;
+}
+
+.devolucion-multiple p {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.devolucion-multiple-acciones {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.devolucion-multiple-acciones > span {
+    color: #475569;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.devolucion-seleccionar-todos {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.devolucion-seleccionar-todos input {
+    width: 17px;
+    height: 17px;
+    accent-color: #2563eb;
+    cursor: pointer;
+}
+
+/* TABLA */
 .mis-estudiantes-tabla-contenedor {
     width: 100%;
     overflow-x: auto;
@@ -93,7 +152,7 @@
 .mis-estudiantes-tabla {
     width: 100%;
     border-collapse: collapse;
-    min-width: 1050px;
+    min-width: 1250px;
 }
 
 .mis-estudiantes-tabla th {
@@ -112,18 +171,58 @@
     color: #334155;
     font-size: 13px;
     border-bottom: 1px solid #f1f5f9;
+    vertical-align: middle;
 }
 
 .mis-estudiantes-tabla tbody tr:hover {
     background: #f8fafc;
 }
 
+/* CASILLAS DEL CHECKLIST */
+.mis-estudiantes-tabla input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    accent-color: #2563eb;
+    cursor: pointer;
+    vertical-align: middle;
+}
+
+.mis-estudiantes-tabla input[type="checkbox"]:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+/* SELECT DE CONDICIÓN DE RECEPCIÓN */
+.mis-estudiantes-tabla td select {
+    min-width: 115px;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #334155;
+    font-size: 13px;
+    outline: none;
+    cursor: pointer;
+}
+
+.mis-estudiantes-tabla td select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10);
+}
+
+.mis-estudiantes-tabla td select:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* ESTADOS DE LOS PRÉSTAMOS */
 .mis-estudiantes-estado {
     display: inline-block;
     padding: 5px 10px;
     border-radius: 20px;
     font-size: 12px;
     font-weight: 600;
+    white-space: nowrap;
 }
 
 .mis-estudiantes-estado.activo {
@@ -136,6 +235,7 @@
     color: #166534;
 }
 
+/* MENSAJES */
 .mis-estudiantes-mensaje {
     padding: 30px;
     text-align: center;
@@ -146,6 +246,24 @@
     padding: 20px;
     text-align: center;
     color: #dc2626;
+}
+
+/* BOTÓN DE DEVOLUCIONES */
+.devolucion-multiple button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* RESPONSIVE */
+@media (max-width: 992px) {
+    .devolucion-multiple {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .devolucion-multiple-acciones {
+        width: 100%;
+    }
 }
 
 @media (max-width: 768px) {
@@ -165,57 +283,17 @@
     .mis-estudiantes-filtros select {
         width: 100%;
     }
-}
-/* Formulario para registrar devolución */
-.devolucion-formulario {
-  background: #ffffff;
-  border: 1px solid #dce3eb;
-  border-radius: 10px;
-  padding: 24px;
-  margin-bottom: 24px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-}
 
-.devolucion-formulario h2 {
-  margin: 0 0 18px;
-  color: #1f2937;
-  font-size: 20px;
-}
+    .devolucion-multiple-acciones {
+        align-items: flex-start;
+        flex-direction: column;
+    }
 
-.devolucion-formulario p {
-  margin: 10px 0;
-  color: #4b5563;
-}
+    .devolucion-multiple-acciones button {
+        width: 100%;
+    }
 
-.devolucion-campo {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 20px;
-  max-width: 350px;
-}
-
-.devolucion-campo label {
-  font-weight: 600;
-  color: #374151;
-}
-
-.devolucion-campo select {
-  padding: 10px 12px;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  font-size: 14px;
-  background: #fff;
-}
-
-.devolucion-acciones {
-  display: flex;
-  gap: 12px;
-  margin-top: 22px;
-  flex-wrap: wrap;
-}
-
-.devolucion-acciones button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+    .mis-estudiantes-tabla {
+        min-width: 1150px;
+    }
 }

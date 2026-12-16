@@ -212,7 +212,11 @@ async function cargarMisAsignaciones() {
 
     return new Date(fecha).toLocaleDateString('es-EC')
   }
-
+// Mostrar los estados con su escritura correcta
+function mostrarEstadoDispositivo(estado) {
+  if (estado === 'Danado') return 'Dañado'
+  return estado || 'No disponible'
+}
   // ==========================================
   // VISTA DE CARGA
   // ==========================================
@@ -297,7 +301,8 @@ async function cargarMisAsignaciones() {
                       <th>Código de laptop</th>
                       <th>Nombre de laptop</th>
                       <th>Fecha de asignación</th>
-                      <th>Estado</th>
+                      <th>Estado de asignación</th>
+                      <th>Estado fisico</th>
                     </tr>
                   </thead>
 
@@ -333,6 +338,17 @@ async function cargarMisAsignaciones() {
                             {asignacion.estado_asignacion}
                           </span>
                         </td>
+                        <td>
+  <span className={`asignaciones-estado ${
+    asignacion.estado_dispositivo === 'Disponible'
+      ? 'activa'
+      : asignacion.estado_dispositivo === 'Asignado'
+        ? 'activa'
+        : 'finalizada'
+  }`}>
+    {mostrarEstadoDispositivo(asignacion.estado_dispositivo)}
+  </span>
+</td>
                       </tr>
                     ))}
                   </tbody>
@@ -655,7 +671,8 @@ async function cargarMisAsignaciones() {
                     <th>Período</th>
                     <th>Laptop</th>
                     <th>Estudiantes</th>
-                    <th>Estado</th>
+                    <th>Estado de asignación</th>
+                    <th>Estado físico</th>
                   </tr>
                 </thead>
 
@@ -700,7 +717,16 @@ async function cargarMisAsignaciones() {
                           {asignacion.estado_asignacion}
                         </span>
                       </td>
-
+                        <td>
+  <span className={`asignaciones-estado ${
+    asignacion.estado_dispositivo === 'Disponible' ||
+    asignacion.estado_dispositivo === 'Asignado'
+      ? 'activa'
+      : 'finalizada'
+  }`}>
+    {mostrarEstadoDispositivo(asignacion.estado_dispositivo)}
+  </span>
+</td>
                     </tr>
                   ))}
                 </tbody>

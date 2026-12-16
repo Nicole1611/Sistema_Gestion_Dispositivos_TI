@@ -3,43 +3,185 @@ import { useEffect, useState } from 'react';
 import Layout from '../layouts/Layout';
 import './Prestamos.css';
 import '../styles/buttons.css';
+import {
+    registrarPrestamosMultiples,
+    obtenerTodosLosPrestamos,
+    anularPrestamo
+} from '../services/api';
 
 function Prestamos() {
-    // Identificar al usuario autenticado
     const usuario = JSON.parse(sessionStorage.getItem('usuario') || '{}');
     const roles = usuario.roles || [];
 
     const esAdministrador = roles.includes('Administrador');
     const esDocente = roles.includes('Docente');
 
-    // Estados generales
+    // ==========================================
+    // ESTADOS DEL DOCENTE
+    // ==========================================
+
     const [laptops, setLaptops] = useState([]);
+    const [estudiantesPorLaptop, setEstudiantesPorLaptop] = useState({});
+    const [selecciones, setSelecciones] = useState({});
     const [cargando, setCargando] = useState(true);
+    const [cargandoEstudiantes, setCargandoEstudiantes] = useState({});
+    const [guardandoPrestamos, setGuardandoPrestamos] = useState(false);
     const [error, setError] = useState('');
+    const [mensaje, setMensaje] = useState('');
 
-    // Estados del formulario de préstamo
-    const [laptopSeleccionada, setLaptopSeleccionada] = useState(null);
-    const [estudiantes, setEstudiantes] = useState([]);
-    const [estudianteSeleccionado, setEstudianteSeleccionado] = useState('');
-    const [cargandoEstudiantes, setCargandoEstudiantes] = useState(false);
-    const [errorFormulario, setErrorFormulario] = useState('');
-const [estadoEntrega, setEstadoEntrega] = useState('');
-const [guardandoPrestamo, setGuardandoPrestamo] = useState(false);
+    // ==========================================
+    // ESTADOS DEL ADMINISTRADOR
+    // ==========================================
 
-    // Consultar laptops disponibles al cargar la página
+    const [todosLosPrestamos, setTodosLosPrestamos] = useState([]);
+    const [cargandoTodos, setCargandoTodos] = useState(false);
+    const [errorAdmin, setErrorAdmin] = useState('');
+    const [mensajeAdmin, setMensajeAdmin] = useState('');
+    const [busqueda, setBusqueda] = useState('');
+    const [filtroEstado, setFiltroEstado] = useState('Todos');
+
+    // Estados para anular préstamos
+    const [prestamoAAnular, setPrestamoAAnular] = useState(null);
+    const [motivoAnulacion, setMotivoAnulacion] = useState('');
+    const [anulandoPrestamo, setAnulandoPrestamo] = useState(false);
+
+    // ==========================================
+    // CARGA INICIAL
+    // ==========================================
+
     useEffect(() => {
         if (esDocente) {
             obtenerLaptopsDisponibles();
-        } else {
+        }
+
+        if (esAdministrador) {
+            cargarTodosLosPrestamos();
+        }
+
+        if (!esDocente && !esAdministrador) {
             setCargando(false);
         }
     }, []);
 
-    // Consultar laptops disponibles del docente
+    // ==========================================
+    // FUNCIONES DEL ADMINISTRADOR
+    // ==========================================
+
+    async function cargarTodosLosPrestamos() {
+        try {
+            setCargandoTodos(true);
+            setErrorAdmin('');
+
+            const resultado = await obtenerTodosLosPrestamos();
+
+            setTodosLosPrestamos(resultado);
+
+        } catch (error) {
+            console.error('Error al consultar todos los préstamos:', error);
+            setErrorAdmin(error.message);
+        } finally {
+            setCargandoTodos(false);
+        }
+    }
+
+    // Anular un préstamo activo
+    async function confirmarAnulacion() {
+        if (!prestamoAAnular) return;
+
+        const motivo = motivoAnulacion.trim();
+
+        if (!motivo) {
+            setErrorAdmin('Debes escribir el motivo de la anulación.');
+            return;
+        }
+
+        if (motivo.length > 300) {
+            setErrorAdmin('El motivo no puede superar los 300 caracteres.');
+            return;
+        }
+
+        try {
+            setAnulandoPrestamo(true);
+            setErrorAdmin('');
+            setMensajeAdmin('');
+
+            const resultado = await anularPrestamo(
+                prestamoAAnular.id_prestamo,
+                motivo
+            );
+
+            setMensajeAdmin(
+                resultado.mensaje || 'Préstamo anulado correctamente.'
+            );
+
+            setPrestamoAAnular(null);
+            setMotivoAnulacion('');
+
+            await cargarTodosLosPrestamos();
+
+        } catch (error) {
+            console.error('Error al anular préstamo:', error);
+            setErrorAdmin(error.message);
+        } finally {
+            setAnulandoPrestamo(false);
+        }
+    }
+
+    // Cerrar modal de anulación
+    function cerrarModalAnulacion() {
+        if (anulandoPrestamo) return;
+
+        setPrestamoAAnular(null);
+        setMotivoAnulacion('');
+        setErrorAdmin('');
+    }
+
+    // Búsqueda y filtros
+    const prestamosFiltrados = todosLosPrestamos.filter(prestamo => {
+        const texto = busqueda.toLowerCase();
+
+        const coincideBusqueda = [
+            prestamo.codigo_estudiante,
+            prestamo.nombres_estudiante,
+            prestamo.apellidos_estudiante,
+            prestamo.nombres_docente,
+            prestamo.apellidos_docente,
+            prestamo.codigo_laptop,
+            prestamo.nombre_laptop,
+            prestamo.periodo_academico
+        ].some(valor =>
+            String(valor || '').toLowerCase().includes(texto)
+        );
+
+        const coincideEstado =
+            filtroEstado === 'Todos' ||
+            prestamo.estado === filtroEstado;
+
+        return coincideBusqueda && coincideEstado;
+    });
+
+    // Contadores
+    const prestamosActivos = todosLosPrestamos.filter(
+        prestamo => prestamo.estado === 'Activo'
+    ).length;
+
+    const prestamosDevueltos = todosLosPrestamos.filter(
+        prestamo => prestamo.estado === 'Devuelto'
+    ).length;
+
+    const prestamosAnulados = todosLosPrestamos.filter(
+        prestamo => prestamo.estado === 'Anulado'
+    ).length;
+
+    // ==========================================
+    // FUNCIONES DEL DOCENTE
+    // ==========================================
+
     async function obtenerLaptopsDisponibles() {
         try {
             setCargando(true);
             setError('');
+            setMensaje('');
 
             const respuesta = await fetch(
                 'http://localhost:3000/api/prestamos/disponibles',
@@ -59,7 +201,65 @@ const [guardandoPrestamo, setGuardandoPrestamo] = useState(false);
                 );
             }
 
-            setLaptops(datos.datos || []);
+            const listaLaptops = datos.datos || [];
+
+            setLaptops(listaLaptops);
+            setSelecciones({});
+            setEstudiantesPorLaptop({});
+
+            const consultas = listaLaptops.map(async laptop => {
+                const id = laptop.id_laptop_asignacion;
+
+                try {
+                    setCargandoEstudiantes(actual => ({
+                        ...actual,
+                        [id]: true
+                    }));
+
+                    const respuestaEstudiantes = await fetch(
+                        `http://localhost:3000/api/prestamos/estudiantes/${id}`,
+                        {
+                            method: 'GET',
+                            headers: {
+                                Authorization: `Bearer ${sessionStorage.getItem('token')}`
+                            }
+                        }
+                    );
+
+                    const resultado = await respuestaEstudiantes.json();
+
+                    if (!respuestaEstudiantes.ok) {
+                        throw new Error(
+                            resultado.mensaje ||
+                            'Error al consultar estudiantes.'
+                        );
+                    }
+
+                    setEstudiantesPorLaptop(actual => ({
+                        ...actual,
+                        [id]: resultado.datos || []
+                    }));
+
+                } catch (error) {
+                    console.error(
+                        `Error al consultar estudiantes de ${id}:`,
+                        error
+                    );
+
+                    setEstudiantesPorLaptop(actual => ({
+                        ...actual,
+                        [id]: []
+                    }));
+
+                } finally {
+                    setCargandoEstudiantes(actual => ({
+                        ...actual,
+                        [id]: false
+                    }));
+                }
+            });
+
+            await Promise.all(consultas);
 
         } catch (error) {
             console.error('Error al consultar laptops:', error);
@@ -69,100 +269,120 @@ const [guardandoPrestamo, setGuardandoPrestamo] = useState(false);
         }
     }
 
-    // Consultar estudiantes del PAO de la laptop seleccionada
-    async function consultarEstudiantes(laptop) {
-        try {
-            setLaptopSeleccionada(laptop);
-            setEstudiantes([]);
-            setEstudianteSeleccionado('');
-            setErrorFormulario('');
-            setCargandoEstudiantes(true);
-
-            const respuesta = await fetch(
-                `http://localhost:3000/api/prestamos/estudiantes/${laptop.id_laptop_asignacion}`,
-                {
-                    method: 'GET',
-                    headers: {
-                        Authorization: `Bearer ${sessionStorage.getItem('token')}`
-                    }
-                }
-            );
-
-            const datos = await respuesta.json();
-
-            if (!respuesta.ok) {
-                throw new Error(
-                    datos.mensaje || 'Error al consultar los estudiantes.'
-                );
+    // Seleccionar o deseleccionar laptop
+    function cambiarSeleccion(id, checked) {
+        setSelecciones(actual => ({
+            ...actual,
+            [id]: {
+                ...actual[id],
+                seleccionada: checked,
+                id_estudiante_pao: actual[id]?.id_estudiante_pao || '',
+                estado_entrega: actual[id]?.estado_entrega || ''
             }
+        }));
 
-            setEstudiantes(datos.datos || []);
+        setError('');
+        setMensaje('');
+    }
 
-        } catch (error) {
-            console.error('Error al consultar estudiantes:', error);
-            setErrorFormulario(error.message);
-        } finally {
-            setCargandoEstudiantes(false);
+    // Cambiar estudiante
+    function cambiarEstudiante(id, valor) {
+        setSelecciones(actual => ({
+            ...actual,
+            [id]: {
+                ...actual[id],
+                seleccionada: actual[id]?.seleccionada || false,
+                id_estudiante_pao: valor,
+                estado_entrega: actual[id]?.estado_entrega || ''
+            }
+        }));
+
+        setError('');
+    }
+
+    // Cambiar condición de entrega
+    function cambiarCondicion(id, valor) {
+        setSelecciones(actual => ({
+            ...actual,
+            [id]: {
+                ...actual[id],
+                seleccionada: actual[id]?.seleccionada || false,
+                id_estudiante_pao: actual[id]?.id_estudiante_pao || '',
+                estado_entrega: valor
+            }
+        }));
+
+        setError('');
+    }
+
+    // Registrar varios préstamos
+    async function guardarPrestamos() {
+        setError('');
+        setMensaje('');
+
+        const seleccionados = laptops.filter(laptop =>
+            selecciones[laptop.id_laptop_asignacion]?.seleccionada
+        );
+
+        if (seleccionados.length === 0) {
+            setError('Debes seleccionar al menos una laptop.');
+            return;
         }
-    }
 
-    async function guardarPrestamo() {
-    if (!estudianteSeleccionado || !estadoEntrega) {
-        setErrorFormulario('Debes seleccionar un estudiante y la condición de entrega.');
-        return;
-    }
+        for (const laptop of seleccionados) {
+            const seleccion = selecciones[laptop.id_laptop_asignacion];
 
-    try {
-        setGuardandoPrestamo(true);
-        setErrorFormulario('');
+            if (!seleccion.id_estudiante_pao || !seleccion.estado_entrega) {
+                setError(
+                    `Completa el estudiante y la condición de la laptop ${laptop.codigo_laptop}.`
+                );
+                return;
+            }
+        }
 
-        const respuesta = await fetch('http://localhost:3000/api/prestamos', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${sessionStorage.getItem('token')}`
-            },
-            body: JSON.stringify({
-                id_laptop_asignacion: laptopSeleccionada.id_laptop_asignacion,
-                id_estudiante_pao: Number(estudianteSeleccionado),
-                estado_entrega: estadoEntrega
-            })
+        const prestamos = seleccionados.map(laptop => {
+            const seleccion = selecciones[laptop.id_laptop_asignacion];
+
+            return {
+                id_laptop_asignacion: laptop.id_laptop_asignacion,
+                id_estudiante_pao: Number(seleccion.id_estudiante_pao),
+                estado_entrega: seleccion.estado_entrega
+            };
         });
 
-        const datos = await respuesta.json();
+        try {
+            setGuardandoPrestamos(true);
 
-        if (!respuesta.ok) {
-            throw new Error(datos.mensaje || 'Error al registrar el préstamo.');
+            const resultado = await registrarPrestamosMultiples(prestamos);
+
+            setMensaje(
+                resultado.mensaje ||
+                'Los préstamos se registraron correctamente.'
+            );
+
+            await obtenerLaptopsDisponibles();
+
+        } catch (error) {
+            console.error('Error al registrar préstamos:', error);
+            setError(error.message);
+
+        } finally {
+            setGuardandoPrestamos(false);
         }
-
-        alert('Préstamo registrado correctamente.');
-
-        cancelarPrestamo();
-        setEstadoEntrega('');
-        await obtenerLaptopsDisponibles();
-
-    } catch (error) {
-        console.error('Error al registrar préstamo:', error);
-        setErrorFormulario(error.message);
-    } finally {
-        setGuardandoPrestamo(false);
     }
-}
 
-    // Cerrar formulario de préstamo
-    function cancelarPrestamo() {
-        setLaptopSeleccionada(null);
-        setEstudiantes([]);
-        setEstudianteSeleccionado('');
-        setErrorFormulario('');
-        setCargandoEstudiantes(false);
-    }
+    const cantidadSeleccionada = laptops.filter(laptop =>
+        selecciones[laptop.id_laptop_asignacion]?.seleccionada
+    ).length;
+
+    // ==========================================
+    // VISTA GENERAL
+    // ==========================================
 
     return (
         <Layout>
             <div className="prestamos-contenedor">
 
-                {/* ENCABEZADO */}
                 <div className="prestamos-encabezado">
                     <div>
                         <h1>Préstamos de laptops</h1>
@@ -170,7 +390,7 @@ const [guardandoPrestamo, setGuardandoPrestamo] = useState(false);
                         <p>
                             {esAdministrador
                                 ? 'Supervisa los préstamos y movimientos de laptops realizados por los docentes.'
-                                : 'Consulta las laptops disponibles y gestiona los préstamos a estudiantes.'}
+                                : 'Selecciona las laptops y registra los préstamos a estudiantes.'}
                         </p>
                     </div>
 
@@ -179,113 +399,210 @@ const [guardandoPrestamo, setGuardandoPrestamo] = useState(false);
                             type="button"
                             className="btn-primary"
                             onClick={obtenerLaptopsDisponibles}
-                            disabled={cargando}
+                            disabled={cargando || guardandoPrestamos}
                         >
                             {cargando ? 'Actualizando...' : 'Actualizar'}
                         </button>
                     )}
+
+                    {esAdministrador && (
+                        <button
+                            type="button"
+                            className="btn-primary"
+                            onClick={cargarTodosLosPrestamos}
+                            disabled={cargandoTodos}
+                        >
+                            {cargandoTodos ? 'Actualizando...' : 'Actualizar'}
+                        </button>
+                    )}
                 </div>
 
+                {/* ================================== */}
                 {/* VISTA DEL ADMINISTRADOR */}
+                {/* ================================== */}
+
                 {esAdministrador && (
                     <>
                         <div className="prestamos-resumen">
+
                             <div className="prestamos-resumen-card">
-                                <span>Supervisión de préstamos</span>
-                                <strong>Administración</strong>
+                                <span>Total de préstamos</span>
+                                <strong>{todosLosPrestamos.length}</strong>
                             </div>
+
+                            <div className="prestamos-resumen-card">
+                                <span>Préstamos activos</span>
+                                <strong>{prestamosActivos}</strong>
+                            </div>
+
+                            <div className="prestamos-resumen-card">
+                                <span>Préstamos devueltos</span>
+                                <strong>{prestamosDevueltos}</strong>
+                            </div>
+
+                            <div className="prestamos-resumen-card">
+                                <span>Préstamos anulados</span>
+                                <strong>{prestamosAnulados}</strong>
+                            </div>
+
                         </div>
 
                         <div className="prestamos-seccion">
                             <h2>Consulta general de préstamos</h2>
 
                             <p>
-                                Desde esta sección podrás consultar los
-                                préstamos registrados por los docentes,
-                                las devoluciones pendientes y el historial
-                                de movimientos.
+                                Consulta los préstamos registrados por los docentes,
+                                sus estudiantes, laptops y estados de devolución.
                             </p>
 
-                            <p className="prestamos-vacio">
-                                La consulta general de préstamos se
-                                implementará en el siguiente paso.
-                            </p>
-                        </div>
-                    </>
-                )}
+                            <div className="prestamos-filtros">
+                                <input
+                                    type="text"
+                                    placeholder="Buscar por estudiante, docente o laptop..."
+                                    value={busqueda}
+                                    onChange={e => setBusqueda(e.target.value)}
+                                />
 
-                {/* VISTA DEL DOCENTE */}
-                {esDocente && (
-                    <>
-                        <div className="prestamos-resumen">
-                            <div className="prestamos-resumen-card">
-                                <span>Laptops disponibles</span>
-                                <strong>{laptops.length}</strong>
+                                <select
+                                    value={filtroEstado}
+                                    onChange={e => setFiltroEstado(e.target.value)}
+                                >
+                                    <option value="Todos">Todos los estados</option>
+                                    <option value="Activo">Activos</option>
+                                    <option value="Devuelto">Devueltos</option>
+                                    <option value="Anulado">Anulados</option>
+                                </select>
                             </div>
-                        </div>
 
-                        {/* TABLA DE LAPTOPS */}
-                        <div className="prestamos-seccion">
-                            <h2>Laptops disponibles para préstamo</h2>
-
-                            {cargando ? (
-                                <p>Cargando laptops disponibles...</p>
-                            ) : error ? (
-                                <p className="prestamos-error">
-                                    {error}
+                            {mensajeAdmin && (
+                                <p className="prestamos-exito">
+                                    {mensajeAdmin}
                                 </p>
-                            ) : laptops.length === 0 ? (
+                            )}
+
+                            {errorAdmin && !prestamoAAnular && (
+                                <p className="prestamos-error">
+                                    {errorAdmin}
+                                </p>
+                            )}
+
+                            {cargandoTodos ? (
+                                <p>Consultando préstamos...</p>
+                            ) : prestamosFiltrados.length === 0 ? (
                                 <p className="prestamos-vacio">
-                                    No tienes laptops disponibles para préstamo.
+                                    {todosLosPrestamos.length === 0
+                                        ? 'Todavía no existen préstamos registrados.'
+                                        : 'No se encontraron préstamos con esos filtros.'}
                                 </p>
                             ) : (
                                 <div className="prestamos-tabla-contenedor">
                                     <table className="prestamos-tabla">
                                         <thead>
                                             <tr>
-                                                <th>Código</th>
+                                                <th>Docente</th>
+                                                <th>Estudiante</th>
                                                 <th>Laptop</th>
-                                                <th>Modelo</th>
                                                 <th>PAO</th>
+                                                <th>Fecha de entrega</th>
+                                                <th>Condición de entrega</th>
+                                                <th>Fecha de devolución</th>
+                                                <th>Condición de recepción</th>
                                                 <th>Estado</th>
-                                                <th>Acción</th>
+                                                <th>Acciones</th>
                                             </tr>
                                         </thead>
 
                                         <tbody>
-                                            {laptops.map((laptop) => (
-                                                <tr key={laptop.id_laptop_asignacion}>
+                                            {prestamosFiltrados.map(prestamo => (
+                                                <tr key={prestamo.id_prestamo}>
                                                     <td>
-                                                        {laptop.codigo_laptop}
+                                                        {prestamo.nombres_docente || ''}{' '}
+                                                        {prestamo.apellidos_docente || ''}
                                                     </td>
 
                                                     <td>
-                                                        {laptop.nombre_laptop}
+                                                        <strong>
+                                                            {prestamo.codigo_estudiante || ''}
+                                                        </strong>
+                                                        <br />
+                                                        {prestamo.nombres_estudiante || ''}{' '}
+                                                        {prestamo.apellidos_estudiante || ''}
                                                     </td>
 
                                                     <td>
-                                                        {laptop.modelo || 'No registrado'}
+                                                        <strong>
+                                                            {prestamo.codigo_laptop || ''}
+                                                        </strong>
+                                                        <br />
+                                                        {prestamo.nombre_laptop || ''}
                                                     </td>
 
                                                     <td>
-                                                        PAO {laptop.nivel} - {laptop.periodo_academico}
+                                                        {prestamo.nivel
+                                                            ? `PAO ${prestamo.nivel} - `
+                                                            : ''}
+                                                        {prestamo.periodo_academico || '—'}
                                                     </td>
 
                                                     <td>
-                                                        <span className="prestamos-estado">
-                                                            Disponible
+                                                        {prestamo.fecha_entrega
+                                                            ? new Date(prestamo.fecha_entrega).toLocaleDateString('es-EC')
+                                                            : '—'}
+                                                    </td>
+
+                                                    <td>
+                                                        {prestamo.estado_entrega || '—'}
+                                                    </td>
+
+                                                    <td>
+                                                        {prestamo.fecha_devolucion
+                                                            ? new Date(prestamo.fecha_devolucion).toLocaleDateString('es-EC')
+                                                            : 'Pendiente'}
+                                                    </td>
+
+                                                    <td>
+                                                        {prestamo.estado_recepcion || '—'}
+                                                    </td>
+
+                                                    <td>
+                                                        <span
+                                                            className={
+                                                                prestamo.estado === 'Activo'
+                                                                    ? 'prestamo-estado-activo'
+                                                                    : prestamo.estado === 'Devuelto'
+                                                                        ? 'prestamo-estado-devuelto'
+                                                                        : 'prestamo-estado-anulado'
+                                                            }
+                                                        >
+                                                            {prestamo.estado}
                                                         </span>
                                                     </td>
 
                                                     <td>
-                                                        <button
-                                                            type="button"
-                                                            className="btn-primary"
-                                                            onClick={() => consultarEstudiantes(laptop)}
-                                                            disabled={cargandoEstudiantes}
-                                                        >
-                                                            Registrar préstamo
-                                                        </button>
+                                                        {prestamo.estado === 'Activo' && (
+                                                            <button
+                                                                type="button"
+                                                                className="btn-danger"
+                                                                onClick={() => {
+                                                                    setPrestamoAAnular(prestamo);
+                                                                    setMotivoAnulacion('');
+                                                                    setErrorAdmin('');
+                                                                    setMensajeAdmin('');
+                                                                }}
+                                                            >
+                                                                Anular
+                                                            </button>
+                                                        )}
+
+                                                        {prestamo.estado === 'Anulado' && (
+                                                            <span className="prestamo-estado-anulado">
+                                                                Anulado
+                                                            </span>
+                                                        )}
+
+                                                        {prestamo.estado === 'Devuelto' && (
+                                                            <span>—</span>
+                                                        )}
                                                     </td>
                                                 </tr>
                                             ))}
@@ -295,106 +612,242 @@ const [guardandoPrestamo, setGuardandoPrestamo] = useState(false);
                             )}
                         </div>
 
-                        {/* FORMULARIO DE PRÉSTAMO */}
-                        {laptopSeleccionada && (
-                            <div className="prestamos-seccion">
+                        {/* MODAL PARA ANULAR PRÉSTAMO */}
 
-                                <div className="prestamos-encabezado">
-                                    <div>
-                                        <h2>Registrar préstamo</h2>
+                        {prestamoAAnular && (
+                            <div className="modal-anulacion-fondo">
+                                <div className="modal-anulacion">
+                                    <h2>Anular préstamo</h2>
 
-                                        <p>
-                                            Laptop: {laptopSeleccionada.codigo_laptop} - {laptopSeleccionada.nombre_laptop}
-                                        </p>
-
-                                        <p>
-                                            PAO {laptopSeleccionada.nivel} - {laptopSeleccionada.periodo_academico}
-                                        </p>
-                                    </div>
-
-                                    <button
-                                        type="button"
-                                        className="btn-secondary"
-                                        onClick={cancelarPrestamo}
-                                    >
-                                        Cancelar
-                                    </button>
-                                </div>
-
-                                {cargandoEstudiantes ? (
-                                    <p>Cargando estudiantes...</p>
-                                ) : errorFormulario ? (
-                                    <p className="prestamos-error">
-                                        {errorFormulario}
+                                    <p>
+                                        ¿Estás seguro de anular el préstamo de la laptop{' '}
+                                        <strong>
+                                            {prestamoAAnular.codigo_laptop}
+                                        </strong>{' '}
+                                        al estudiante{' '}
+                                        <strong>
+                                            {prestamoAAnular.nombres_estudiante}{' '}
+                                            {prestamoAAnular.apellidos_estudiante}
+                                        </strong>?
                                     </p>
-                                ) : estudiantes.length === 0 ? (
-                                    <p className="prestamos-vacio">
-                                        No existen estudiantes inscritos en este PAO.
-                                    </p>
-                                ) : (
-                                    <div className="prestamos-formulario">
 
-                                        <label htmlFor="estudiante-prestamo">
-                                            Seleccionar estudiante
-                                        </label>
+                                    <label htmlFor="motivoAnulacion">
+                                        Motivo de la anulación
+                                    </label>
 
-                                        <select
-                                            id="estudiante-prestamo"
-                                            value={estudianteSeleccionado}
-                                            onChange={(e) =>
-                                                setEstudianteSeleccionado(e.target.value)
+                                    <textarea
+                                        id="motivoAnulacion"
+                                        value={motivoAnulacion}
+                                        onChange={e => {
+                                            setMotivoAnulacion(e.target.value);
+                                            setErrorAdmin('');
+                                        }}
+                                        placeholder="Escribe el motivo de la anulación..."
+                                        maxLength={300}
+                                        rows={4}
+                                        disabled={anulandoPrestamo}
+                                    />
+
+                                    <small>
+                                        {motivoAnulacion.length}/300 caracteres
+                                    </small>
+
+                                    {errorAdmin && (
+                                        <p className="prestamos-error">
+                                            {errorAdmin}
+                                        </p>
+                                    )}
+
+                                    <div className="modal-anulacion-botones">
+                                        <button
+                                            type="button"
+                                            className="btn-secondary"
+                                            onClick={cerrarModalAnulacion}
+                                            disabled={anulandoPrestamo}
+                                        >
+                                            Cancelar
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            className="btn-danger"
+                                            onClick={confirmarAnulacion}
+                                            disabled={
+                                                anulandoPrestamo ||
+                                                !motivoAnulacion.trim()
                                             }
                                         >
-                                            <option value="">
-                                                Seleccione un estudiante
-                                            </option>
-
-                                            {estudiantes.map((estudiante) => (
-                                                <option
-                                                    key={estudiante.id_estudiante_pao}
-                                                    value={estudiante.id_estudiante_pao}
-                                                >
-                                                    {estudiante.codigo_estudiante} - {estudiante.nombres} {estudiante.apellidos}
-                                                </option>
-                                            ))}
-                                        </select>
-
-                                        <p>
-                                            Selecciona el estudiante que recibirá la laptop.
-                                        </p>
-
-                                        {/* El botón para guardar se conectará
-                                            cuando implementemos el POST del backend. */}
-                                            <label htmlFor="estado-entrega">
-    Condición de la laptop al entregar
-</label>
-
-<select
-    id="estado-entrega"
-    value={estadoEntrega}
-    onChange={(e) => setEstadoEntrega(e.target.value)}
->
-    <option value="">Seleccione la condición</option>
-    <option value="Bueno">Bueno</option>
-    <option value="Regular">Regular</option>
-    <option value="Dañado">Dañado</option>
-</select>
-
-<div className="prestamos-formulario-botones">
-    <button
-        type="button"
-        className="btn-primary"
-        onClick={guardarPrestamo}
-        disabled={!estudianteSeleccionado || !estadoEntrega || guardandoPrestamo}
-    >
-        {guardandoPrestamo ? 'Guardando...' : 'Guardar préstamo'}
-    </button>
-</div>
-
+                                            {anulandoPrestamo
+                                                ? 'Anulando...'
+                                                : 'Confirmar anulación'}
+                                        </button>
                                     </div>
-                                )}
+                                </div>
                             </div>
                         )}
+                    </>
+                )}
+
+                {/* ================================== */}
+                {/* VISTA DEL DOCENTE */}
+                {/* ================================== */}
+
+                {esDocente && (
+                    <>
+                        <div className="prestamos-resumen">
+                            <div className="prestamos-resumen-card">
+                                <span>Laptops disponibles</span>
+                                <strong>{laptops.length}</strong>
+                            </div>
+
+                            <div className="prestamos-resumen-card">
+                                <span>Laptops seleccionadas</span>
+                                <strong>{cantidadSeleccionada}</strong>
+                            </div>
+                        </div>
+
+                        <div className="prestamos-seccion">
+                            <h2>Registrar préstamos</h2>
+
+                            <p>
+                                Marca las laptops que deseas prestar y selecciona
+                                el estudiante y la condición de entrega de cada una.
+                            </p>
+
+                            {cargando ? (
+                                <p>Cargando laptops disponibles...</p>
+                            ) : error && laptops.length === 0 ? (
+                                <p className="prestamos-error">{error}</p>
+                            ) : laptops.length === 0 ? (
+                                <p className="prestamos-vacio">
+                                    No tienes laptops disponibles para préstamo.
+                                </p>
+                            ) : (
+                                <>
+                                    <div className="prestamos-tabla-contenedor">
+                                        <table className="prestamos-tabla">
+                                            <thead>
+                                                <tr>
+                                                    <th>Seleccionar</th>
+                                                    <th>Código</th>
+                                                    <th>Laptop</th>
+                                                    <th>PAO</th>
+                                                    <th>Estudiante</th>
+                                                    <th>Condición de entrega</th>
+                                                </tr>
+                                            </thead>
+
+                                            <tbody>
+                                                {laptops.map(laptop => {
+                                                    const id = laptop.id_laptop_asignacion;
+                                                    const seleccion = selecciones[id] || {};
+                                                    const estudiantes = estudiantesPorLaptop[id] || [];
+
+                                                    return (
+                                                        <tr key={id}>
+                                                            <td>
+                                                                <input
+                                                                    type="checkbox"
+                                                                    checked={!!seleccion.seleccionada}
+                                                                    onChange={e =>
+                                                                        cambiarSeleccion(id, e.target.checked)
+                                                                    }
+                                                                    disabled={guardandoPrestamos}
+                                                                />
+                                                            </td>
+
+                                                            <td>{laptop.codigo_laptop}</td>
+
+                                                            <td>
+                                                                {laptop.nombre_laptop}
+                                                                <br />
+                                                                <small>
+                                                                    {laptop.modelo || 'Modelo no registrado'}
+                                                                </small>
+                                                            </td>
+
+                                                            <td>
+                                                                PAO {laptop.nivel} - {laptop.periodo_academico}
+                                                            </td>
+
+                                                            <td>
+                                                                {cargandoEstudiantes[id] ? (
+                                                                    'Cargando estudiantes...'
+                                                                ) : estudiantes.length === 0 ? (
+                                                                    <span>Sin estudiantes</span>
+                                                                ) : (
+                                                                    <select
+                                                                        value={seleccion.id_estudiante_pao || ''}
+                                                                        onChange={e =>
+                                                                            cambiarEstudiante(id, e.target.value)
+                                                                        }
+                                                                        disabled={guardandoPrestamos}
+                                                                    >
+                                                                        <option value="">
+                                                                            Seleccionar estudiante
+                                                                        </option>
+
+                                                                        {estudiantes.map(estudiante => (
+                                                                            <option
+                                                                                key={estudiante.id_estudiante_pao}
+                                                                                value={estudiante.id_estudiante_pao}
+                                                                            >
+                                                                                {estudiante.codigo_estudiante} - {estudiante.nombres} {estudiante.apellidos}
+                                                                            </option>
+                                                                        ))}
+                                                                    </select>
+                                                                )}
+                                                            </td>
+
+                                                            <td>
+                                                                <select
+                                                                    value={seleccion.estado_entrega || ''}
+                                                                    onChange={e =>
+                                                                        cambiarCondicion(id, e.target.value)
+                                                                    }
+                                                                    disabled={guardandoPrestamos}
+                                                                >
+                                                                    <option value="">
+                                                                        Seleccionar condición
+                                                                    </option>
+                                                                    <option value="Bueno">Bueno</option>
+                                                                    <option value="Regular">Regular</option>
+                                                                    <option value="Dañado">Dañado</option>
+                                                                </select>
+                                                            </td>
+                                                        </tr>
+                                                    );
+                                                })}
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    {error && (
+                                        <p className="prestamos-error">{error}</p>
+                                    )}
+
+                                    {mensaje && (
+                                        <p className="prestamos-exito">{mensaje}</p>
+                                    )}
+
+                                    <div className="prestamos-formulario-botones">
+                                        <button
+                                            type="button"
+                                            className="btn-primary"
+                                            onClick={guardarPrestamos}
+                                            disabled={
+                                                cantidadSeleccionada === 0 ||
+                                                guardandoPrestamos
+                                            }
+                                        >
+                                            {guardandoPrestamos
+                                                ? 'Registrando préstamos...'
+                                                : `Registrar préstamos seleccionados (${cantidadSeleccionada})`}
+                                        </button>
+                                    </div>
+                                </>
+                            )}
+                        </div>
                     </>
                 )}
 

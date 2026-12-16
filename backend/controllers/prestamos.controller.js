@@ -130,6 +130,38 @@ async function registrarPrestamo(req, res) {
     }
 }
 
+
+ // Registrar múltiples préstamos
+async function registrarPrestamosMultiples(req, res) {
+    try {
+        const id_usuario = req.usuario.id_usuario;
+        const { prestamos } = req.body;
+
+        if (!Array.isArray(prestamos) || prestamos.length === 0) {
+            return res.status(400).json({
+                mensaje: "Debes seleccionar al menos una laptop."
+            });
+        }
+
+        const resultado = await prestamosService.registrarPrestamosMultiples(
+            id_usuario,
+            prestamos
+        );
+
+        return res.status(201).json({
+            mensaje: resultado.mensaje,
+            datos: resultado
+        });
+
+    } catch (error) {
+        console.error("Error al registrar préstamos múltiples:", error);
+
+        return res.status(400).json({
+            mensaje: error.message || "Error al registrar los préstamos."
+        });
+    }
+}
+
 // Consultar estudiantes que tienen o tuvieron préstamos con el docente
 async function obtenerMisEstudiantes(req, res) {
     try {
@@ -200,10 +232,139 @@ async function registrarDevolucion(req, res) {
     }
 }
 
+// Registrar múltiples devoluciones
+async function registrarDevolucionesMultiples(req, res) {
+    try {
+        const id_usuario = req.usuario.id_usuario;
+        const { devoluciones } = req.body;
+
+        if (!Array.isArray(devoluciones) || devoluciones.length === 0) {
+            return res.status(400).json({
+                mensaje: "Debes seleccionar al menos un préstamo para devolver."
+            });
+        }
+
+        const condicionesPermitidas = ["Bueno", "Regular", "Dañado"];
+
+        for (const devolucion of devoluciones) {
+            const id_prestamo = Number(devolucion.id_prestamo);
+
+            if (!Number.isInteger(id_prestamo) || id_prestamo <= 0) {
+                return res.status(400).json({
+                    mensaje: "Uno de los identificadores de préstamo no es válido."
+                });
+            }
+
+            if (!condicionesPermitidas.includes(devolucion.estado_recepcion)) {
+                return res.status(400).json({
+                    mensaje: "Cada préstamo debe tener una condición de recepción válida."
+                });
+            }
+        }
+
+        const resultado =
+            await prestamosService.registrarDevolucionesMultiples(
+                id_usuario,
+                devoluciones
+            );
+
+        return res.status(200).json({
+            mensaje: resultado.mensaje,
+            datos: resultado
+        });
+
+    } catch (error) {
+        console.error("Error al registrar devoluciones múltiples:", error);
+
+        return res.status(400).json({
+            mensaje: error.message || "Error al registrar las devoluciones."
+        });
+    }
+}
+
+// Consultar todos los préstamos del sistema (Administrador)
+async function obtenerTodosLosPrestamos(req, res) {
+    try {
+        const prestamos =
+            await prestamosService.obtenerTodosLosPrestamos();
+
+        return res.status(200).json({
+            mensaje: "Préstamos consultados correctamente.",
+            datos: prestamos
+        });
+
+    } catch (error) {
+        console.error("Error al consultar todos los préstamos:", error);
+
+        return res.status(500).json({
+            mensaje: "Error al consultar los préstamos."
+        });
+    }
+}
+
+// Anular un préstamo (Administrador)
+async function anularPrestamo(req, res) {
+    try {
+        const id_usuario = req.usuario.id_usuario;
+        const id_prestamo = Number(req.params.id_prestamo);
+        const { motivo_anulacion } = req.body;
+
+        if (!Number.isInteger(id_prestamo) || id_prestamo <= 0) {
+            return res.status(400).json({
+                mensaje: "El identificador del préstamo no es válido."
+            });
+        }
+
+        if (
+            typeof motivo_anulacion !== "string" ||
+            !motivo_anulacion.trim()
+        ) {
+            return res.status(400).json({
+                mensaje: "Debes ingresar el motivo de la anulación."
+            });
+        }
+
+        const resultado = await prestamosService.anularPrestamo(
+            id_usuario,
+            id_prestamo,
+            motivo_anulacion
+        );
+
+        return res.status(200).json({
+            mensaje: resultado.mensaje,
+            datos: resultado
+        });
+
+    } catch (error) {
+        console.error("Error al anular préstamo:", error);
+
+        const erroresValidacion = [
+            "Debes ingresar el motivo",
+            "El motivo no puede superar",
+            "No se puede anular el préstamo",
+            "No se pudo actualizar"
+        ];
+
+        const esValidacion = erroresValidacion.some(
+            mensaje => error.message.startsWith(mensaje)
+        );
+
+        return res.status(esValidacion ? 400 : 500).json({
+            mensaje: esValidacion
+                ? error.message
+                : "Error interno al anular el préstamo."
+        });
+    }
+}
+
 module.exports = {
     obtenerLaptopsDisponibles,
     obtenerEstudiantesParaPrestamo,
     registrarPrestamo,
+    registrarPrestamosMultiples,
     obtenerMisEstudiantes,
-    registrarDevolucion
+    registrarDevolucion,
+    registrarDevolucionesMultiples,
+    obtenerTodosLosPrestamos,
+    anularPrestamo
 };

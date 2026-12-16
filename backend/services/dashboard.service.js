@@ -37,6 +37,36 @@ async function obtenerEstadisticas() {
     }
 }
 
+async function obtenerEstadisticasTecnico() {
+    const pool = await conectarBD();
+
+    const resultado = await pool.request().query(`
+        SELECT
+            COUNT(*) AS totalLaptops,
+
+            SUM(CASE
+                WHEN id_estado = 1 THEN 1
+                ELSE 0
+            END) AS disponibles,
+
+            SUM(CASE
+                WHEN id_estado = 4 THEN 1
+                ELSE 0
+            END) AS enMantenimiento,
+
+            SUM(CASE
+                WHEN id_estado = 5 THEN 1
+                ELSE 0
+            END) AS danadas
+
+        FROM Dispositivo
+        WHERE id_tipo = 1;
+    `);
+
+    return resultado.recordset[0];
+}
+
 module.exports = {
-    obtenerEstadisticas
+    obtenerEstadisticas,
+    obtenerEstadisticasTecnico
 };

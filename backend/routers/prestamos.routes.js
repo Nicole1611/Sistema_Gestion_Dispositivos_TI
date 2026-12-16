@@ -38,6 +38,15 @@ router.post(
     prestamosController.registrarPrestamo
 );
 
+// Registrar múltiples préstamos
+router.post(
+    "/multiples",
+    verificarToken,
+    verificarCambioContrasena,
+    verificarRol("Docente"),
+    prestamosController.registrarPrestamosMultiples
+);
+
 // Consultar estudiantes con préstamos del docente
 router.get(
     "/mis-estudiantes",
@@ -45,6 +54,22 @@ router.get(
     verificarCambioContrasena,
     verificarRol("Docente"),
     prestamosController.obtenerMisEstudiantes
+);
+// Consultar todos los préstamos (solo Administrador)
+router.get(
+    "/todos",
+    verificarToken,
+    verificarCambioContrasena,
+    verificarRol("Administrador"),
+    prestamosController.obtenerTodosLosPrestamos
+);
+
+router.patch(
+    "/:id_prestamo/anular",
+    verificarToken,
+    verificarCambioContrasena,
+    verificarRol("Administrador"),
+    prestamosController.anularPrestamo
 );
 
 // Registrar devolución de una laptop
@@ -56,4 +81,12 @@ router.patch(
     prestamosController.registrarDevolucion
 );
 
+// Registrar múltiples devoluciones
+router.patch(
+    "/devoluciones-multiples",
+    verificarToken,
+    verificarCambioContrasena,
+    verificarRol("Docente"),
+    prestamosController.registrarDevolucionesMultiples
+);
 module.exports = router;

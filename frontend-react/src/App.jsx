@@ -11,6 +11,7 @@ import Periodos from './pages/Periodos'
 import Asignaciones from './pages/Asignaciones'
 import Prestamos from './pages/Prestamos';
 import MisEstudiantes from './pages/MisEstudiantes'
+import Mantenimiento from './pages/Mantenimiento';
 
 import ProtectedRoute from './components/ProtectedRoute'
 import RoleRoute from './components/RoleRoute'
@@ -139,7 +140,17 @@ function App() {
     </ProtectedRoute>
   }
 />
-
+{/* Mantenimiento: Administrador y Técnico */}
+<Route
+  path="/mantenimiento"
+  element={
+    <ProtectedRoute>
+      <RoleRoute rolesPermitidos={['Administrador', 'Tecnico']}>
+        <Mantenimiento />
+      </RoleRoute>
+    </ProtectedRoute>
+  }
+/>
         {/* Ruta desconocida */}
         <Route path="*" element={<Navigate to="/" replace />} />
 

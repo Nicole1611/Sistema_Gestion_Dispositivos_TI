@@ -8,6 +8,7 @@ import {
 import './Inicio.css'
 
 function Inicio() {
+
   // Estadísticas del administrador
   const [estadisticas, setEstadisticas] = useState({
     totalUsuarios: '—',
@@ -23,7 +24,15 @@ function Inicio() {
     prestamosHoy: '—'
   })
 
-  // Datos del usuario autenticado
+  // Estadísticas del técnico
+  const [estadisticasTecnico, setEstadisticasTecnico] = useState({
+    totalLaptops: '—',
+    disponibles: '—',
+    enMantenimiento: '—',
+    danadas: '—'
+  })
+
+  // Usuario autenticado
   const usuario = JSON.parse(
     sessionStorage.getItem('usuario') || '{}'
   )
@@ -36,6 +45,7 @@ function Inicio() {
 
   // Paneles según el rol
   const paneles = {
+
     Administrador: {
       titulo: 'Bienvenido al panel de administración',
       descripcion:
@@ -60,7 +70,7 @@ function Inicio() {
         },
         {
           titulo: 'Período académico',
-          valor: estadisticas.paoActivo || 'Sin PAO activo',
+          valor: estadisticas.paoActivo,
           descripcion: 'PAO activo'
         }
       ]
@@ -71,26 +81,26 @@ function Inicio() {
       descripcion:
         'Gestiona y supervisa el inventario tecnológico.',
       informacion:
-        'Desde este panel podrás consultar las laptops, revisar sus estados, registrar mantenimientos y controlar su disponibilidad.',
+        'Desde este panel podrás consultar las laptops, revisar sus estados, registrar mantenimientos, dar de baja equipos y controlar su disponibilidad.',
       tarjetas: [
         {
           titulo: 'Laptops',
-          valor: '—',
+          valor: estadisticasTecnico.totalLaptops,
           descripcion: 'Total registradas'
         },
         {
           titulo: 'Disponibles',
-          valor: '—',
+          valor: estadisticasTecnico.disponibles,
           descripcion: 'Listas para asignación o préstamo'
         },
         {
           titulo: 'En mantenimiento',
-          valor: '—',
+          valor: estadisticasTecnico.enMantenimiento,
           descripcion: 'Laptops en revisión'
         },
         {
           titulo: 'Dañadas',
-          valor: '—',
+          valor: estadisticasTecnico.danadas,
           descripcion: 'Laptops reportadas'
         }
       ]
@@ -124,14 +134,18 @@ function Inicio() {
 
   const panel = paneles[rol]
 
-  // Consultar estadísticas según el rol
+  // Consultar estadísticas
   useEffect(() => {
+
     async function cargarEstadisticas() {
+
       const token = sessionStorage.getItem('token')
 
       try {
-        // Estadísticas del administrador
+
+        // Administrador
         if (rol === 'Administrador') {
+
           const respuesta = await fetch(
             'http://localhost:3000/api/dashboard/estadisticas',
             {
@@ -144,9 +158,7 @@ function Inicio() {
           const resultado = await respuesta.json()
 
           if (!respuesta.ok) {
-            throw new Error(
-              resultado.mensaje || 'Error al cargar estadísticas'
-            )
+            throw new Error(resultado.mensaje)
           }
 
           setEstadisticas({
@@ -157,8 +169,35 @@ function Inicio() {
           })
         }
 
-        // Estadísticas del docente
+        // Técnico
+        if (rol === 'Tecnico' || rol === 'Técnico') {
+
+          const respuesta = await fetch(
+            'http://localhost:3000/api/dashboard/estadisticas-tecnico',
+            {
+              headers: {
+                Authorization: `Bearer ${token}`
+              }
+            }
+          )
+
+          const resultado = await respuesta.json()
+
+          if (!respuesta.ok) {
+            throw new Error(resultado.mensaje)
+          }
+
+          setEstadisticasTecnico({
+            totalLaptops: resultado.datos.totalLaptops ?? 0,
+            disponibles: resultado.datos.disponibles ?? 0,
+            enMantenimiento: resultado.datos.enMantenimiento ?? 0,
+            danadas: resultado.datos.danadas ?? 0
+          })
+        }
+
+        // Docente
         if (rol === 'Docente') {
+
           const [asignaciones, prestamos] = await Promise.all([
             obtenerMisAsignaciones(),
             obtenerMisEstudiantes()
@@ -196,6 +235,7 @@ function Inicio() {
     }
 
     cargarEstadisticas()
+
   }, [rol])
 
   return (
@@ -225,6 +265,7 @@ function Inicio() {
             </section>
 
             <section className="dashboard-cards">
+
               {panel.tarjetas.map((tarjeta, index) => (
                 <article
                   className="dashboard-card"
@@ -239,6 +280,7 @@ function Inicio() {
                   <span>{tarjeta.descripcion}</span>
                 </article>
               ))}
+
             </section>
 
             <section className="dashboard-information">

@@ -11,12 +11,12 @@ const {
 
 const { verificarRol } = require("../middlewares/verificarRol");
 
-// Consultar tipos, marcas y estados
+// Consultar catálogos
 router.get(
     "/catalogos",
     verificarToken,
     verificarCambioContrasena,
-    verificarRol("Administrador", "Técnico"),
+    verificarRol("Administrador", "Tecnico"),
     dispositivosController.listarCatalogos
 );
 
@@ -25,17 +25,26 @@ router.get(
     "/",
     verificarToken,
     verificarCambioContrasena,
-    verificarRol("Administrador", "Técnico"),
+    verificarRol("Administrador", "Tecnico"),
     dispositivosController.listarDispositivos
 );
 
-// Registrar dispositivo
+// Registrar dispositivo: solo Administrador
 router.post(
     "/",
     verificarToken,
     verificarCambioContrasena,
-    verificarRol("Administrador", "Técnico"),
+    verificarRol("Administrador"),
     dispositivosController.registrarDispositivo
+);
+
+// Dar de baja un dispositivo
+router.patch(
+  "/:id/baja",
+  verificarToken,
+  verificarCambioContrasena,
+  verificarRol("Administrador", "Tecnico"),
+  dispositivosController.darDeBajaDispositivo
 );
 
 // Actualizar dispositivo
@@ -43,7 +52,7 @@ router.put(
     "/:id",
     verificarToken,
     verificarCambioContrasena,
-    verificarRol("Administrador", "Técnico"),
+    verificarRol("Administrador", "Tecnico"),
     dispositivosController.actualizarDispositivo
 );
 

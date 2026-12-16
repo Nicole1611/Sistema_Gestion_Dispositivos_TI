@@ -269,3 +269,187 @@ export async function registrarDevolucion(id_prestamo, estado_recepcion) {
 
     return resultado
 }
+
+export async function registrarDevolucionesMultiples(devoluciones) {
+    const token = sessionStorage.getItem('token')
+
+    const respuesta = await fetch(
+        `${API_URL}/prestamos/devoluciones-multiples`,
+        {
+            method: 'PATCH',
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`
+            },
+            body: JSON.stringify({
+                devoluciones
+            })
+        }
+    )
+
+    const resultado = await respuesta.json()
+
+    if (!respuesta.ok) {
+        throw new Error(
+            resultado.mensaje || 'Error al registrar las devoluciones'
+        )
+    }
+
+    return resultado
+}
+
+
+// Registrar múltiples préstamos
+export async function registrarPrestamosMultiples(prestamos) {
+    const token = sessionStorage.getItem('token');
+
+    const respuesta = await fetch(`${API_URL}/prestamos/multiples`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ prestamos })
+    });
+
+    const resultado = await respuesta.json();
+
+    if (!respuesta.ok) {
+        throw new Error(
+            resultado.mensaje || 'Error al registrar los préstamos.'
+        );
+    }
+
+    return resultado;
+}
+// Consultar todos los préstamos del sistema (Administrador)
+export async function obtenerTodosLosPrestamos() {
+  const token = sessionStorage.getItem('token')
+
+  const respuesta = await fetch(`${API_URL}/prestamos/todos`, {
+    method: 'GET',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+
+  const resultado = await respuesta.json()
+
+  if (!respuesta.ok) {
+    throw new Error(
+      resultado.mensaje || 'Error al consultar todos los préstamos'
+    )
+  }
+
+  return resultado.datos || []
+}
+
+export async function anularPrestamo(id_prestamo, motivo_anulacion) {
+  const token = sessionStorage.getItem('token')
+
+  const respuesta = await fetch(
+    `${API_URL}/prestamos/${id_prestamo}/anular`,
+    {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        motivo_anulacion,
+      }),
+    }
+  )
+
+  const resultado = await respuesta.json()
+
+  if (!respuesta.ok) {
+    throw new Error(
+      resultado.mensaje || 'Error al anular el préstamo'
+    )
+  }
+
+  return resultado
+}
+
+// ===============================
+// MANTENIMIENTOS
+// ===============================
+
+export async function obtenerLaptopsParaMantenimiento() {
+    const token = sessionStorage.getItem('token');
+
+    const respuesta = await fetch(`${API_URL}/mantenimientos/laptops-disponibles`, {
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+
+    const resultado = await respuesta.json();
+
+    if (!respuesta.ok) {
+        throw new Error(resultado.mensaje || 'Error al consultar las laptops.');
+    }
+
+    return resultado.datos;
+}
+
+export async function obtenerTodosLosMantenimientos() {
+    const token = sessionStorage.getItem('token');
+
+    const respuesta = await fetch(`${API_URL}/mantenimientos`, {
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+
+    const resultado = await respuesta.json();
+
+    if (!respuesta.ok) {
+        throw new Error(resultado.mensaje || 'Error al consultar los mantenimientos.');
+    }
+
+    return resultado.datos;
+}
+
+export async function registrarMantenimiento(datos) {
+    const token = sessionStorage.getItem('token');
+
+    const respuesta = await fetch(`${API_URL}/mantenimientos`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify(datos)
+    });
+
+    const resultado = await respuesta.json();
+
+    if (!respuesta.ok) {
+        throw new Error(resultado.mensaje || 'No se pudo registrar el mantenimiento.');
+    }
+
+    return resultado;
+}
+
+export async function finalizarMantenimiento(id, datos) {
+    const token = sessionStorage.getItem('token');
+
+    const respuesta = await fetch(`${API_URL}/mantenimientos/${id}/finalizar`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify(datos)
+    });
+
+    const resultado = await respuesta.json();
+
+    if (!respuesta.ok) {
+        throw new Error(resultado.mensaje || 'No se pudo finalizar el mantenimiento.');
+    }
+
+    return resultado;
+}

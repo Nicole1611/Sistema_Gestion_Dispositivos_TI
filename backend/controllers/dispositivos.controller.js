@@ -171,9 +171,53 @@ async function actualizarDispositivo(req, res) {
         return res.status(estado).json({ mensaje });
     }
 }
+// Dar de baja un dispositivo
+async function darDeBajaDispositivo(req, res) {
+    try {
+        const id = Number(req.params.id);
+        const { motivo } = req.body;
+        const id_usuario = req.usuario.id_usuario;
+
+        if (!Number.isInteger(id) || id <= 0) {
+            return res.status(400).json({
+                mensaje: "El identificador del dispositivo no es válido."
+            });
+        }
+
+        if (!motivo || !motivo.trim()) {
+            return res.status(400).json({
+                mensaje: "Debe ingresar el motivo de la baja."
+            });
+        }
+
+        if (motivo.trim().length > 500) {
+            return res.status(400).json({
+                mensaje: "El motivo no puede superar los 500 caracteres."
+            });
+        }
+
+        const resultado = await dispositivosService.darDeBajaDispositivo(
+            id,
+            id_usuario,
+            motivo
+        );
+
+        return res.status(200).json(resultado);
+
+    } catch (error) {
+        console.error("Error al dar de baja el dispositivo:", error);
+
+        const mensaje = error.message || "No se pudo dar de baja el dispositivo.";
+
+        const estado = mensaje === "El dispositivo no existe." ? 404 : 400;
+
+        return res.status(estado).json({ mensaje });
+    }
+}
 module.exports = {
     listarCatalogos,
     listarDispositivos,
     registrarDispositivo,
-    actualizarDispositivo
+    actualizarDispositivo,
+    darDeBajaDispositivo
 };

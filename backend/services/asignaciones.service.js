@@ -380,6 +380,7 @@ async function obtenerAsignaciones() {
             DIS.id_dispositivo,
             DIS.codigo AS codigo_laptop,
             DIS.nombre AS nombre_laptop,
+            ED.nombre AS estado_dispositivo,
 
             LA.fecha_asignacion,
             LA.estado AS estado_asignacion,
@@ -408,6 +409,9 @@ async function obtenerAsignaciones() {
         INNER JOIN Dispositivo DIS
             ON LA.id_dispositivo = DIS.id_dispositivo
 
+        INNER JOIN EstadoDispositivo ED
+            ON DIS.id_estado = ED.id_estado
+            
         ORDER BY LA.fecha_asignacion DESC
     `);
 
@@ -439,6 +443,7 @@ async function obtenerAsignacionesDocente(id_usuario) {
                 DIS.id_dispositivo,
                 DIS.codigo AS codigo_laptop,
                 DIS.nombre AS nombre_laptop,
+                ED.nombre AS estado_dispositivo,
 
                 LA.fecha_asignacion,
                 LA.estado AS estado_asignacion
@@ -463,6 +468,9 @@ async function obtenerAsignacionesDocente(id_usuario) {
             INNER JOIN Dispositivo DIS
                 ON LA.id_dispositivo = DIS.id_dispositivo
 
+            INNER JOIN EstadoDispositivo ED
+                ON DIS.id_estado = ED.id_estado
+                
             WHERE U.id_usuario = @id_usuario
             AND LA.estado = 'Activa'
 

@@ -109,7 +109,18 @@ function Sidebar({
               Dispositivos
             </NavLink>
           )}
-
+{/* Mantenimiento para Administrador y Técnico */}
+{(esAdministrador || esTecnico) && (
+  <NavLink
+    to="/mantenimiento"
+    className={({ isActive }) =>
+      isActive ? 'menu-item active' : 'menu-item'
+    }
+    onClick={onCerrarSidebar}
+  >
+    Mantenimiento
+  </NavLink>
+)}
           {/* Asignaciones para Administrador y Docente */}
           {(esAdministrador || esDocente) && (
             <NavLink

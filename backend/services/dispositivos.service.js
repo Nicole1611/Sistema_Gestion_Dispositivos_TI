@@ -233,9 +233,95 @@ async function actualizarDispositivo(id, datos) {
         mensaje: "Dispositivo actualizado correctamente."
     };
 }
+// Dar de baja un dispositivo sin eliminarlo del inventario
+async function darDeBajaDispositivo(id, id_usuario, motivo) {
+    const pool = await conectarBD();
+    const transaccion = new sql.Transaction(pool);
+
+    try {
+        await transaccion.begin();
+
+        const consulta = await new sql.Request(transaccion)
+            .input("id_dispositivo", sql.Int, Number(id))
+            .query(`
+                SELECT id_dispositivo, id_estado
+                FROM Dispositivo WITH (UPDLOCK, HOLDLOCK)
+                WHERE id_dispositivo = @id_dispositivo;
+            `);
+
+        if (consulta.recordset.length === 0) {
+            throw new Error("El dispositivo no existe.");
+        }
+
+        const dispositivo = consulta.recordset[0];
+
+        if (dispositivo.id_estado === 6) {
+            throw new Error("El dispositivo ya se encuentra dado de baja.");
+        }
+
+        if (dispositivo.id_estado === 3) {
+            throw new Error("No se puede dar de baja una laptop que está prestada.");
+        }
+
+        if (dispositivo.id_estado === 4) {
+            throw new Error("No se puede dar de baja una laptop que está en mantenimiento.");
+        }
+
+        const mantenimiento = await new sql.Request(transaccion)
+            .input("id_dispositivo", sql.Int, Number(id))
+            .query(`
+                SELECT TOP 1 id_mantenimiento
+                FROM Mantenimiento
+                WHERE id_dispositivo = @id_dispositivo
+                  AND estado = 'En proceso';
+            `);
+
+        if (mantenimiento.recordset.length > 0) {
+            throw new Error("No se puede dar de baja una laptop con mantenimiento en proceso.");
+        }
+
+        await new sql.Request(transaccion)
+            .input("id_dispositivo", sql.Int, Number(id))
+            .input("id_usuario", sql.Int, Number(id_usuario))
+            .input("motivo", sql.VarChar(500), motivo.trim())
+            .query(`
+                INSERT INTO BajaDispositivo (
+                    id_dispositivo,
+                    id_usuario,
+                    motivo
+                )
+                VALUES (
+                    @id_dispositivo,
+                    @id_usuario,
+                    @motivo
+                );
+
+                UPDATE Dispositivo
+                SET id_estado = 6
+                WHERE id_dispositivo = @id_dispositivo;
+            `);
+
+        await transaccion.commit();
+
+        return {
+            mensaje: "Dispositivo dado de baja correctamente."
+        };
+
+    } catch (error) {
+        try {
+    await transaccion.rollback();
+} catch (errorRollback) {
+    console.error("Error al revertir la transacción:", errorRollback);
+}
+
+        throw error;
+    }
+}
+
 module.exports = {
     obtenerCatalogos,
     obtenerDispositivos,
     registrarDispositivo,
-    actualizarDispositivo
+    actualizarDispositivo,
+    darDeBajaDispositivo
 };
