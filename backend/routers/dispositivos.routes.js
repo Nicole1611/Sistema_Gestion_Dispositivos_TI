@@ -6,16 +6,17 @@ const dispositivosController = require("../controllers/dispositivos.controller")
 
 const {
     verificarToken,
-    verificarAdministrador,
     verificarCambioContrasena
 } = require("../middlewares/auth.middleware");
 
-// Consultar tipos, marcas y estados
+const { verificarRol } = require("../middlewares/verificarRol");
+
+// Consultar catálogos
 router.get(
     "/catalogos",
     verificarToken,
     verificarCambioContrasena,
-    verificarAdministrador,
+    verificarRol("Administrador", "Tecnico"),
     dispositivosController.listarCatalogos
 );
 
@@ -24,15 +25,35 @@ router.get(
     "/",
     verificarToken,
     verificarCambioContrasena,
-    verificarAdministrador,
+    verificarRol("Administrador", "Tecnico"),
     dispositivosController.listarDispositivos
 );
-// Registrar dispositivo
+
+// Registrar dispositivo: solo Administrador
 router.post(
     "/",
     verificarToken,
     verificarCambioContrasena,
-    verificarAdministrador,
+    verificarRol("Administrador"),
     dispositivosController.registrarDispositivo
 );
+
+// Dar de baja un dispositivo
+router.patch(
+  "/:id/baja",
+  verificarToken,
+  verificarCambioContrasena,
+  verificarRol("Administrador", "Tecnico"),
+  dispositivosController.darDeBajaDispositivo
+);
+
+// Actualizar dispositivo
+router.put(
+    "/:id",
+    verificarToken,
+    verificarCambioContrasena,
+    verificarRol("Administrador", "Tecnico"),
+    dispositivosController.actualizarDispositivo
+);
+
 module.exports = router;

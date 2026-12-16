@@ -53,6 +53,10 @@ const usuariosRoutes = require("./routers/usuarios.routes");
 const dashboardRoutes = require("./routers/dashboard.routes");
 const { verificarToken } = require("./middlewares/auth.middleware");
 const { verificarRol } = require("./middlewares/verificarRol");
+const paosRoutes = require("./routers/paos.routes");
+const asignacionesRoutes = require("./routers/asignaciones.routes");
+const prestamosRoutes = require("./routers/prestamos.routes");
+const mantenimientoRoutes = require("./routers/mantenimiento.routes");
 
 const app = express();
 const PORT = 3000;
@@ -94,6 +98,13 @@ app.use("/api/docentes", docentesRoutes);
 //Ruta de usuarios
 app.use("/api/usuarios", usuariosRoutes);
 
+app.use("/api/paos", paosRoutes);
+
+app.use("/api/asignaciones", asignacionesRoutes);
+
+app.use("/api/prestamos", prestamosRoutes);
+// Rutas de mantenimiento
+app.use("/api/mantenimientos", mantenimientoRoutes);
 // Iniciar servidor
 async function iniciarServidor() {
     try {

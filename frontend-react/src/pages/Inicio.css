@@ -1,0 +1,131 @@
+
+/* Panel de inicio */
+.dashboard {
+    padding: 5px 0;
+}
+
+/* Bienvenida del usuario */
+.welcome-section {
+    margin-bottom: 25px;
+}
+
+.welcome-section h1 {
+    font-size: 26px;
+    color: #26364A;
+    margin-bottom: 10px;
+}
+
+.welcome-section p {
+    color: #64748B;
+    font-size: 14px;
+}
+
+/* Mensaje de bienvenida */
+.dashboard-bienvenida {
+    background-color: #FFFFFF;
+    padding: 25px;
+    margin-bottom: 25px;
+    border-radius: 10px;
+    border: 1px solid #E1E7ED;
+}
+
+.dashboard-bienvenida h2 {
+    font-size: 21px;
+    color: #26364A;
+    margin-bottom: 10px;
+}
+
+.dashboard-bienvenida p {
+    color: #64748B;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* Tarjetas estadísticas */
+.dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.dashboard-card {
+    background-color: #FFFFFF;
+    padding: 22px;
+    border-radius: 10px;
+    border: 1px solid #E1E7ED;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.dashboard-card h3 {
+    font-size: 15px;
+    color: #64748B;
+    margin-bottom: 15px;
+}
+
+.card-number {
+    font-size: 30px;
+    font-weight: 700;
+    color: #176B52;
+    margin-bottom: 8px;
+}
+
+.dashboard-card span {
+    font-size: 12px;
+    color: #8290A0;
+}
+
+/* Información del sistema */
+.dashboard-information {
+    background-color: #FFFFFF;
+    padding: 25px;
+    border-radius: 10px;
+    border: 1px solid #E1E7ED;
+}
+
+.dashboard-information h2 {
+    font-size: 18px;
+    color: #26364A;
+    margin-bottom: 12px;
+}
+
+.dashboard-information p {
+    font-size: 14px;
+    color: #64748B;
+    line-height: 1.6;
+}
+
+/* Pantallas medianas */
+@media (max-width: 1100px) {
+    .dashboard-cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* Celulares */
+@media (max-width: 768px) {
+    .dashboard {
+        padding: 0;
+    }
+
+    .welcome-section h1 {
+        font-size: 22px;
+    }
+
+    .dashboard-cards {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .dashboard-bienvenida {
+        padding: 20px;
+    }
+
+    .dashboard-card {
+        padding: 20px;
+    }
+
+    .dashboard-information {
+        padding: 20px;
+    }
+}

@@ -1,0 +1,262 @@
+
+.mantenimiento-contenedor {
+    padding: 24px;
+    color: #263445;
+}
+
+.mantenimiento-encabezado {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 24px;
+}
+
+.mantenimiento-encabezado h1 {
+    margin: 0 0 6px;
+    font-size: 26px;
+}
+
+.mantenimiento-encabezado p {
+    margin: 0;
+    color: #718096;
+}
+
+.mant-estadisticas {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.mant-estadistica,
+.mant-panel {
+    background: #fff;
+    border: 1px solid #e5eaf0;
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.mant-estadistica {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.mant-estadistica span {
+    color: #718096;
+    font-size: 14px;
+}
+
+.mant-estadistica strong {
+    font-size: 28px;
+    color: #263b59;
+}
+
+.mant-panel {
+    margin-bottom: 24px;
+}
+
+.mant-panel h2 {
+    font-size: 19px;
+    margin: 0 0 22px;
+    color: #263b59;
+}
+
+.mant-grid-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.mant-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.mant-campo label {
+    font-weight: 600;
+    font-size: 14px;
+    color: #34445a;
+}
+
+.mant-campo input,
+.mant-campo select,
+.mant-campo textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 12px;
+    border: 1px solid #d5dce5;
+    border-radius: 7px;
+    font: inherit;
+    background: #fff;
+    color: #263445;
+}
+
+.mant-campo textarea {
+    min-height: 85px;
+    resize: vertical;
+}
+
+.mant-campo input:focus,
+.mant-campo select:focus,
+.mant-campo textarea:focus {
+    outline: none;
+    border-color: #315b91;
+    box-shadow: 0 0 0 2px rgba(49, 91, 145, 0.12);
+}
+
+.mant-campo-completo {
+    grid-column: 1 / -1;
+}
+
+.mant-campo small {
+    color: #718096;
+}
+
+.mant-btn-principal,
+.mant-btn-secundario,
+.mant-btn-accion {
+    border: none;
+    border-radius: 7px;
+    padding: 11px 17px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.mant-btn-principal {
+    margin-top: 20px;
+    background: #294f7d;
+    color: #fff;
+}
+
+.mant-btn-principal:hover {
+    background: #1e3d63;
+}
+
+.mant-btn-principal:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.mant-btn-secundario {
+    background: #e9eef5;
+    color: #34445a;
+}
+
+.mant-btn-secundario:hover {
+    background: #dce5ef;
+}
+
+.mant-btn-accion {
+    background: #e8a83b;
+    color: #263445;
+    padding: 8px 12px;
+}
+
+.mant-acciones {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.mant-alerta {
+    padding: 13px 16px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+    font-size: 14px;
+}
+
+.mant-exito {
+    background: #e6f5ec;
+    color: #21643b;
+    border: 1px solid #b9e2c7;
+}
+
+.mant-error {
+    background: #fdeaea;
+    color: #a32d2d;
+    border: 1px solid #f2c3c3;
+}
+
+.mant-tabla-contenedor {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.mant-tabla {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    min-width: 850px;
+}
+
+.mant-tabla th,
+.mant-tabla td {
+    text-align: left;
+    padding: 13px 12px;
+    border-bottom: 1px solid #e8edf2;
+    vertical-align: middle;
+}
+
+.mant-tabla th {
+    background: #f5f7fa;
+    color: #40536b;
+    font-weight: 700;
+}
+
+.mant-tabla td small {
+    display: block;
+    color: #718096;
+    margin-top: 4px;
+}
+
+.mant-estado {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.mant-estado-proceso {
+    background: #fff1d6;
+    color: #946000;
+}
+
+.mant-estado-finalizado {
+    background: #e2f4e8;
+    color: #267044;
+}
+
+.mant-vacio {
+    color: #718096;
+    padding: 15px 0;
+}
+
+@media (max-width: 768px) {
+    .mantenimiento-contenedor {
+        padding: 15px;
+    }
+
+    .mant-estadisticas {
+        grid-template-columns: 1fr;
+    }
+
+    .mant-grid-form {
+        grid-template-columns: 1fr;
+    }
+
+    .mant-campo-completo {
+        grid-column: auto;
+    }
+
+    .mantenimiento-encabezado {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
